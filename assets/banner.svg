@@ -22,7 +22,8 @@
     <circle cx="520" cy="110" r="1"/><circle cx="880" cy="300" r="1"/><circle cx="300" cy="360" r="1"/>
   </g>
   <!-- planet arc -->
-  <circle cx="1180" cy="620" r="360" fill="#0a1a30" stroke="#1d4f7a" stroke-width="2"/>
+  <clipPath id="frame"><rect width="1280" height="400"/></clipPath>
+  <circle cx="1180" cy="620" r="360" fill="#0a1a30" stroke="#1d4f7a" stroke-width="2" clip-path="url(#frame)"/>
   <!-- eye -->
   <circle cx="230" cy="200" r="150" fill="url(#glow)"/>
   <path d="M110 200 C 160 120, 300 120, 350 200 C 300 280, 160 280, 110 200 Z" fill="none" stroke="#7ff3ff" stroke-width="8" stroke-linejoin="round"/>
