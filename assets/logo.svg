@@ -17,11 +17,17 @@
     <circle cx="214" cy="200" r="2"/><circle cx="38" cy="196" r="1.5"/>
     <circle cx="180" cy="74" r="1"/><circle cx="70" cy="214" r="1"/>
   </g>
-  <!-- eye -->
-  <path d="M28 128 C 70 62, 186 62, 228 128 C 186 194, 70 194, 28 128 Z" fill="none" stroke="#7ff3ff" stroke-width="10" stroke-linejoin="round"/>
-  <circle cx="128" cy="128" r="40" fill="url(#iris)"/>
-  <circle cx="128" cy="128" r="16" fill="#050a14"/>
-  <circle cx="140" cy="116" r="6" fill="#ffffff" opacity="0.9"/>
+  <!-- eye, mid-blink -->
+  <clipPath id="open"><path d="M28 128 C 70 104, 186 104, 228 128 C 186 194, 70 194, 28 128 Z"/></clipPath>
+  <g clip-path="url(#open)">
+    <circle cx="128" cy="134" r="40" fill="url(#iris)"/>
+    <circle cx="128" cy="134" r="16" fill="#050a14"/>
+    <circle cx="140" cy="126" r="6" fill="#ffffff" opacity="0.9"/>
+  </g>
+  <path d="M28 128 C 70 104, 186 104, 228 128 C 186 194, 70 194, 28 128 Z" fill="none" stroke="#7ff3ff" stroke-width="10" stroke-linejoin="round"/>
+  <g stroke="#7ff3ff" stroke-width="8" stroke-linecap="round">
+    <path d="M78 113 L70 98"/><path d="M128 107 L128 90"/><path d="M178 113 L186 98"/>
+  </g>
   <!-- power dot -->
   <circle cx="206" cy="206" r="22" fill="#050a14" stroke="#3ee07a" stroke-width="6"/>
   <path d="M206 192 v14" stroke="#3ee07a" stroke-width="6" stroke-linecap="round"/>

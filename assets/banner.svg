@@ -26,10 +26,17 @@
   <circle cx="1180" cy="620" r="360" fill="#0a1a30" stroke="#1d4f7a" stroke-width="2" clip-path="url(#frame)"/>
   <!-- eye -->
   <circle cx="230" cy="200" r="150" fill="url(#glow)"/>
-  <path d="M110 200 C 160 120, 300 120, 350 200 C 300 280, 160 280, 110 200 Z" fill="none" stroke="#7ff3ff" stroke-width="8" stroke-linejoin="round"/>
-  <circle cx="230" cy="200" r="48" fill="url(#iris)"/>
-  <circle cx="230" cy="200" r="19" fill="#03060d"/>
-  <circle cx="244" cy="186" r="7" fill="#fff" opacity="0.9"/>
+  <!-- eye, mid-blink -->
+  <clipPath id="open"><path d="M110 200 C 160 171, 300 171, 350 200 C 300 280, 160 280, 110 200 Z"/></clipPath>
+  <g clip-path="url(#open)">
+    <circle cx="230" cy="207" r="48" fill="url(#iris)"/>
+    <circle cx="230" cy="207" r="19" fill="#03060d"/>
+    <circle cx="244" cy="197" r="7" fill="#fff" opacity="0.9"/>
+  </g>
+  <path d="M110 200 C 160 171, 300 171, 350 200 C 300 280, 160 280, 110 200 Z" fill="none" stroke="#7ff3ff" stroke-width="8" stroke-linejoin="round"/>
+  <g stroke="#7ff3ff" stroke-width="6" stroke-linecap="round">
+    <path d="M170 182 L160 164"/><path d="M230 175 L230 155"/><path d="M290 182 L300 164"/>
+  </g>
   <!-- text -->
   <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
     <text x="420" y="175" font-size="64" font-weight="700" fill="#ffffff">Tobii SC Toggle</text>

@@ -4,6 +4,7 @@ param([switch]$Uninstall)
 $ErrorActionPreference = 'Stop'
 $TaskName   = 'TobiiStarCitizenToggle'
 $InstallDir = 'C:\ProgramData\TobiiSCToggle'
+$ShortcutPath = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Tobii Game Toggle.lnk'
 $Services   = @(Get-Service -ErrorAction SilentlyContinue | Where-Object { $_.Name -like 'Tobii*' } | ForEach-Object Name)
 
 if (-not $Services -and -not $Uninstall) {
@@ -21,13 +22,36 @@ if ($Uninstall) {
         Set-Service -Name $s -StartupType Automatic
         Start-Service -Name $s -ErrorAction SilentlyContinue
     }
+    Remove-Item $ShortcutPath -Force -ErrorAction SilentlyContinue
     Remove-Item $InstallDir -Recurse -Force -ErrorAction SilentlyContinue
     Write-Host 'Uninstalled. Tobii services restored to Automatic and started.'
     return
 }
 
+Stop-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue   # so a reinstall runs the new watcher
+
 New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
-Copy-Item (Join-Path $PSScriptRoot 'TobiiSCWatcher.ps1') $InstallDir -Force
+foreach ($f in 'TobiiSCWatcher.ps1', 'TobiiGameToggle.ps1', 'TobiiGameToggle.ico') {
+    Copy-Item (Join-Path $PSScriptRoot $f) $InstallDir -Force
+}
+
+# Game list: keep an existing one on reinstall. Normal users may edit this file (and only this file)
+# so the Tobii Game Toggle window works without admin rights. It is read as data, never run.
+$GamesFile = Join-Path $InstallDir 'games.json'
+if (-not (Test-Path $GamesFile)) {
+    '{ "games": [ { "name": "Star Citizen", "process": "StarCitizen" } ] }' | Set-Content $GamesFile -Encoding UTF8
+}
+icacls $GamesFile /grant '*S-1-5-32-545:(M)' | Out-Null   # BUILTIN\Users: modify
+
+# Start menu shortcut for the game manager window
+$shell = New-Object -ComObject WScript.Shell
+$lnk = $shell.CreateShortcut($ShortcutPath)
+$lnk.TargetPath = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
+$lnk.Arguments = "-NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$InstallDir\TobiiGameToggle.ps1`""
+$lnk.IconLocation = "$InstallDir\TobiiGameToggle.ico,0"
+$lnk.Description = 'Choose which games turn your Tobii eye tracker on'
+$lnk.WorkingDirectory = $InstallDir
+$lnk.Save()
 
 # Stop Windows from starting Tobii at boot; the watcher starts it when needed.
 foreach ($s in $Services) { Set-Service -Name $s -StartupType Manual }
@@ -41,9 +65,10 @@ $settings  = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGo
                -MultipleInstances IgnoreNew
 
 Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Principal $principal `
-    -Settings $settings -Description 'Runs the Tobii eye tracker only while Star Citizen is running.' -Force | Out-Null
+    -Settings $settings -Description 'Runs the Tobii eye tracker only while one of your games is running.' -Force | Out-Null
 Start-ScheduledTask -TaskName $TaskName
 
 Write-Host "Installed to $InstallDir and started."
 Write-Host "Tobii services managed: $($Services -join ', ')"
 Write-Host "Log: $InstallDir\watcher.log"
+Write-Host "Open 'Tobii Game Toggle' from the Start menu to add more games."
