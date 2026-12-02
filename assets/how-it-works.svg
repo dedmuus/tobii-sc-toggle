@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 260" width="1000" height="260">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#6b8bad"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="260" rx="16" fill="#0b1626"/>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" text-anchor="middle">
+    <!-- step 1 -->
+    <rect x="30" y="60" width="200" height="120" rx="14" fill="#13243b" stroke="#2c4a6e" stroke-width="2"/>
+    <text x="130" y="105" font-size="20" font-weight="700" fill="#ffffff">Windows starts</text>
+    <text x="130" y="135" font-size="15" fill="#9cc7e8">Watcher starts hidden</text>
+    <text x="130" y="157" font-size="15" fill="#9cc7e8">Tracker stays OFF</text>
+    <!-- step 2 -->
+    <rect x="280" y="60" width="200" height="120" rx="14" fill="#13243b" stroke="#2c4a6e" stroke-width="2"/>
+    <text x="380" y="105" font-size="20" font-weight="700" fill="#ffffff">You launch SC</text>
+    <text x="380" y="135" font-size="15" fill="#9cc7e8">StarCitizen.exe</text>
+    <text x="380" y="157" font-size="15" fill="#9cc7e8">detected in ~3 s</text>
+    <!-- step 3 -->
+    <rect x="530" y="60" width="200" height="120" rx="14" fill="#0f3a2a" stroke="#3ee07a" stroke-width="2"/>
+    <text x="630" y="105" font-size="20" font-weight="700" fill="#ffffff">Tracker ON</text>
+    <text x="630" y="135" font-size="15" fill="#bff5d2">Tobii services</text>
+    <text x="630" y="157" font-size="15" fill="#bff5d2">started</text>
+    <!-- step 4 -->
+    <rect x="780" y="60" width="190" height="120" rx="14" fill="#3a1520" stroke="#ff6b81" stroke-width="2"/>
+    <text x="875" y="105" font-size="20" font-weight="700" fill="#ffffff">You quit</text>
+    <text x="875" y="135" font-size="15" fill="#ffd0d8">Tobii services</text>
+    <text x="875" y="157" font-size="15" fill="#ffd0d8">stopped, tracker OFF</text>
+    <line x1="232" y1="120" x2="276" y2="120" stroke="#6b8bad" stroke-width="3" marker-end="url(#arrow)"/>
+    <line x1="482" y1="120" x2="526" y2="120" stroke="#6b8bad" stroke-width="3" marker-end="url(#arrow)"/>
+    <line x1="732" y1="120" x2="776" y2="120" stroke="#6b8bad" stroke-width="3" marker-end="url(#arrow)"/>
+    <path d="M875 182 C 875 235, 380 235, 380 186" fill="none" stroke="#6b8bad" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#arrow)"/>
+    <text x="630" y="242" font-size="14" fill="#6b8bad">repeats every time you play</text>
+  </g>
+</svg>
