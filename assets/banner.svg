@@ -52,9 +52,9 @@
         <text x="42" y="28" font-size="20" fill="#c6ecff">Starts with Windows</text>
       </g>
       <g transform="translate(556,0)">
-        <rect width="230" height="40" rx="20" fill="#2a1f44" stroke="#a98bff" stroke-width="2"/>
+        <rect width="236" height="40" rx="20" fill="#2a1f44" stroke="#a98bff" stroke-width="2"/>
         <circle cx="24" cy="20" r="7" fill="#a98bff"/>
-        <text x="42" y="28" font-size="20" fill="#e2d8ff">No tray clutter</text>
+        <text x="42" y="28" font-size="20" fill="#e2d8ff">Tray status icon</text>
       </g>
     </g>
   </g>

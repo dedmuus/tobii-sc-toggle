@@ -204,7 +204,8 @@ foreach ($n in 'StatusDot','StatusTitle','StatusDetail','GameList','EmptyText','
     $ui[$n] = $window.FindName($n)
 }
 if (Test-Path $IconFile) {
-    try { $window.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]::new($IconFile)) } catch {}
+    # Load from memory so the .ico isn't locked and a reinstall can replace it
+    try { $window.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([IO.MemoryStream]::new([IO.File]::ReadAllBytes($IconFile)), 'None', 'OnLoad') } catch {}
 }
 
 $games = [System.Collections.ObjectModel.ObservableCollection[object]]::new()

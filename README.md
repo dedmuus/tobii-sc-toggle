@@ -13,7 +13,9 @@ Your Tobii eye tracker keeps running all day, even when you're not gaming. Tobii
 - 🎮 **Launch your game:** the tracker turns on within a few seconds.
 - 🛑 **Quit the game:** the tracker turns off.
 - ➕ **Add any game** from a simple window: browse to its `.exe` or pick it while it's running.
-- 🪟 **Starts with Windows.** It runs quietly in the background, with no window and no tray icon.
+- 🪟 **Starts with Windows** and runs quietly in the background.
+- 👁 **Tray icon** shows at a glance whether the tracker is on.
+- ⬆ **Updates itself:** you get a notification when a new version is out, and one click installs it.
 - 🔁 **Uninstall with one click** to put Tobii back exactly how it was.
 
 <p align="center">
@@ -26,7 +28,7 @@ Your Tobii eye tracker keeps running all day, even when you're not gaming. Tobii
 2. Double-click **`Install.cmd`**.
 3. Click **Yes** when Windows asks for administrator permission.
 
-That's it. The tracker turns off right away and will come on the next time you start Star Citizen. The **Tobii Game Toggle** window opens so you can add more games. You can delete the extracted folder afterwards, because the app copies itself to `C:\ProgramData\TobiiSCToggle`.
+That's it. The tracker turns off right away and will come on the next time you start Star Citizen. The **Tobii Game Toggle** window opens so you can add more games, and the eye icon appears in your system tray. You can delete the extracted folder afterwards, because the app copies itself to `C:\ProgramData\TobiiSCToggle`.
 
 ## Add more games
 
@@ -45,9 +47,29 @@ The top of the window shows whether the tracker is on right now and which game t
 
 > **"Windows protected your PC"?** That warning appears because the script isn't signed. Click **More info → Run anyway**. Everything is plain text, so you can open the files in Notepad and check what they do before running them.
 
+## Tray icon
+
+The eye icon in the system tray (near the clock) shows the tracker's state:
+
+<p align="center">
+  <img src="assets/tray-icons.png" alt="Tray icon states: color with a green dot when the tracker is on, grey when off, grey with an orange dot when the watcher is stopped" width="640">
+</p>
+
+- **Click** it to open the Tobii Game Toggle window.
+- **Hover** over it to see which game turned the tracker on.
+- **Right-click** it for the menu: open the window, install an update, or hide the icon until you next sign in.
+
+If you don't see it, click the **^** arrow next to the clock and drag the eye onto the taskbar.
+
+## Updates
+
+You don't need to come back here for new versions. The tray icon checks this page for a new release when you sign in and every 6 hours after that. When there's one, you get a notification. Right-click the tray icon, choose **Install update**, and click **Yes** when Windows asks for permission. Your game list is kept.
+
+Updates never install without your click. Each download is checked against the SHA-256 checksum GitHub publishes for it. If you installed version 1.1.0 or older, download this version once by hand; after that, updates come through the tray icon.
+
 ## Uninstall
 
-Double-click **`Uninstall.cmd`** and click **Yes**. This removes the background task, sets the Tobii services back to start automatically, and starts them again.
+Double-click **`Uninstall.cmd`** and click **Yes**. This removes the background task and tray icon, sets the Tobii services back to start automatically, and starts them again.
 
 ## Requirements
 
@@ -59,6 +81,7 @@ Double-click **`Uninstall.cmd`** and click **Yes**. This removes the background 
 
 - `Install.cmd` creates a scheduled task, `TobiiStarCitizenToggle`, that runs at Windows startup as SYSTEM, hidden.
 - The task runs `TobiiSCWatcher.ps1`, which checks every 3 seconds whether any game in `games.json` is running. Star Citizen (`StarCitizen.exe`) is on the list by default.
+- The tray icon runs as you when you sign in (from the Startup folder). It reads the watcher's status file and checks GitHub for updates.
 - The Tobii Game Toggle window edits `games.json`. Normal users can edit that one file, so the window doesn't need admin rights. Game names are only read as text and never run.
 - When the game starts, the watcher starts every Windows service whose name begins with `Tobii`. When the game closes, it stops them again.
 - The Tobii services are set to **Manual** so they don't start on their own at boot.
@@ -74,7 +97,7 @@ That's expected while the game is closed. It comes back when you launch Star Cit
 Yes. Add them in the Tobii Game Toggle window (see [Add more games](#add-more-games)).
 
 **The window says "Background watcher not running".**
-Run `Install.cmd` again, or restart your PC.
+Run `Install.cmd` again, or restart your PC. The tray icon shows an orange dot while this is the case.
 
 **A Tobii update turned my tracker back on at boot.**
 Updates can set the Tobii services back to start automatically. The watcher still turns them off within a few seconds, and running `Install.cmd` again sets them back to Manual.

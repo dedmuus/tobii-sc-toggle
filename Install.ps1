@@ -5,6 +5,13 @@ $ErrorActionPreference = 'Stop'
 $TaskName   = 'TobiiStarCitizenToggle'
 $InstallDir = 'C:\ProgramData\TobiiSCToggle'
 $ShortcutPath = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Tobii Game Toggle.lnk'
+$TrayShortcut = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\StartUp\Tobii Game Toggle Tray.lnk'
+
+function Stop-AppWindows([string[]]$scripts) {
+    Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" |
+        Where-Object { $cl = $_.CommandLine; $scripts | Where-Object { $cl -like "*$_*" } } |
+        ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+}
 $Services   = @(Get-Service -ErrorAction SilentlyContinue | Where-Object { $_.Name -like 'Tobii*' } | ForEach-Object Name)
 
 if (-not $Services -and -not $Uninstall) {
@@ -22,16 +29,18 @@ if ($Uninstall) {
         Set-Service -Name $s -StartupType Automatic
         Start-Service -Name $s -ErrorAction SilentlyContinue
     }
-    Remove-Item $ShortcutPath -Force -ErrorAction SilentlyContinue
+    Stop-AppWindows 'TobiiTray.ps1', 'TobiiGameToggle.ps1'
+    Remove-Item $ShortcutPath, $TrayShortcut -Force -ErrorAction SilentlyContinue
     Remove-Item $InstallDir -Recurse -Force -ErrorAction SilentlyContinue
     Write-Host 'Uninstalled. Tobii services restored to Automatic and started.'
     return
 }
 
 Stop-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue   # so a reinstall runs the new watcher
+Stop-AppWindows 'TobiiTray.ps1', 'TobiiGameToggle.ps1'                    # and the new tray icon and window
 
 New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
-foreach ($f in 'TobiiSCWatcher.ps1', 'TobiiGameToggle.ps1', 'TobiiGameToggle.ico') {
+foreach ($f in 'TobiiSCWatcher.ps1', 'TobiiGameToggle.ps1', 'TobiiTray.ps1', 'TobiiGameToggle.ico', 'VERSION') {
     Copy-Item (Join-Path $PSScriptRoot $f) $InstallDir -Force
 }
 
@@ -43,15 +52,20 @@ if (-not (Test-Path $GamesFile)) {
 }
 icacls $GamesFile /grant '*S-1-5-32-545:(M)' | Out-Null   # BUILTIN\Users: modify
 
-# Start menu shortcut for the game manager window
+# Start menu shortcut for the game manager window, and a Startup shortcut for the tray icon (every user, at sign-in).
+# WindowStyle 7 starts the PowerShell console minimized so it doesn't flash before it hides.
 $shell = New-Object -ComObject WScript.Shell
-$lnk = $shell.CreateShortcut($ShortcutPath)
-$lnk.TargetPath = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
-$lnk.Arguments = "-NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$InstallDir\TobiiGameToggle.ps1`""
-$lnk.IconLocation = "$InstallDir\TobiiGameToggle.ico,0"
-$lnk.Description = 'Choose which games turn your Tobii eye tracker on'
-$lnk.WorkingDirectory = $InstallDir
-$lnk.Save()
+foreach ($s in @(@($ShortcutPath, 'TobiiGameToggle.ps1', 'Choose which games turn your Tobii eye tracker on'),
+                 @($TrayShortcut, 'TobiiTray.ps1', 'Shows whether your Tobii eye tracker is on'))) {
+    $lnk = $shell.CreateShortcut($s[0])
+    $lnk.TargetPath = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
+    $lnk.Arguments = "-NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$InstallDir\$($s[1])`""
+    $lnk.IconLocation = "$InstallDir\TobiiGameToggle.ico,0"
+    $lnk.Description = $s[2]
+    $lnk.WorkingDirectory = $InstallDir
+    $lnk.WindowStyle = 7
+    $lnk.Save()
+}
 
 # Stop Windows from starting Tobii at boot; the watcher starts it when needed.
 foreach ($s in $Services) { Set-Service -Name $s -StartupType Manual }
